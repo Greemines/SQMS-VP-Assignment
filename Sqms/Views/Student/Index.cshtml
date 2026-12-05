@@ -1,0 +1,72 @@
+﻿@using Sqms.Models
+@model List<Sqms.ViewModels.StudentQueryListItemViewModel>
+
+@{
+    ViewData["Title"] = "My Queries";
+}
+
+@functions {
+    string StatusBadge(QueryStatus status) => status switch
+    {
+        QueryStatus.Submitted => "bg-secondary",
+        QueryStatus.Assigned => "bg-info text-dark",
+        QueryStatus.InProgress => "bg-warning text-dark",
+        QueryStatus.Resolved => "bg-success",
+        QueryStatus.Closed => "bg-dark",
+        _ => "bg-secondary"
+    };
+
+    string PriorityBadge(QueryPriority priority) => priority switch
+    {
+        QueryPriority.High => "bg-danger",
+        QueryPriority.Medium => "bg-primary",
+        _ => "bg-light text-dark border"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Queries</h2>
+    <a asp-action="Create" class="btn btn-primary">New Query</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You have not submitted any queries yet.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Date</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.CategoryName</td>
+                    <td>@(item.DepartmentName ?? "Not assigned")</td>
+                    <td><span class="badge @StatusBadge(item.Status)">@item.Status</span></td>
+                    <td><span class="badge @PriorityBadge(item.Priority)">@item.Priority</span></td>
+                    <td>@item.CreatedOn.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

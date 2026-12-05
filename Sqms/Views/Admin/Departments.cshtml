@@ -1,0 +1,52 @@
+﻿@model List<Sqms.ViewModels.DepartmentListItemViewModel>
+
+@{
+    ViewData["Title"] = "Departments";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Departments</h2>
+    <a asp-action="CreateDepartment" class="btn btn-primary">Add Department</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Staff</th>
+            <th>Queries</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Description</td>
+                <td>@item.StaffCount</td>
+                <td>@item.QueryCount</td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-2">
+                        <a asp-action="EditDepartment" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form asp-action="DeleteDepartment" asp-route-id="@item.Id" method="post"
+                              onsubmit="return confirm('Delete this department?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

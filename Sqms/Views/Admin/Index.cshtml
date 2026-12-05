@@ -1,0 +1,110 @@
+﻿@using Sqms.Models
+@model Sqms.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var maxStatus = Model.StatusCounts.Max(s => s.Count);
+    var maxDepartment = Model.DepartmentCounts.Any() ? Model.DepartmentCounts.Max(d => d.Count) : 0;
+}
+
+@functions {
+    string StatusColor(QueryStatus status) => status switch
+    {
+        QueryStatus.Submitted => "bg-secondary",
+        QueryStatus.Assigned => "bg-info",
+        QueryStatus.InProgress => "bg-warning",
+        QueryStatus.Resolved => "bg-success",
+        QueryStatus.Closed => "bg-dark",
+        _ => "bg-secondary"
+    };
+
+    int Percent(int count, int max) => max == 0 ? 0 : (int)Math.Round(count * 100.0 / max);
+}
+
+<h2 class="mb-4">Administrator Dashboard</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary h-100">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-1">Total queries</h6>
+                <h2 class="mb-0">@Model.TotalQueries</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-warning h-100">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-1">Open queries</h6>
+                <h2 class="mb-0">@Model.OpenQueries</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-danger h-100">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-1">Unassigned</h6>
+                <h2 class="mb-0">@Model.UnassignedQueries</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-light h-100">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-1 text-muted">Students / Staff</h6>
+                <h2 class="mb-0">@Model.TotalStudents / @Model.TotalStaff</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Queries by status</h5>
+
+                @foreach (var item in Model.StatusCounts)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>@item.Status</span>
+                            <strong>@item.Count</strong>
+                        </div>
+                        <div class="progress" style="height: 14px;">
+                            <div class="progress-bar @StatusColor(item.Status)" role="progressbar"
+                                 style="width: @(Percent(item.Count, maxStatus))%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Queries by department</h5>
+
+                @if (!Model.DepartmentCounts.Any())
+                {
+                    <p class="text-muted mb-0">No departments yet.</p>
+                }
+
+                @foreach (var item in Model.DepartmentCounts)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>@item.DepartmentName</span>
+                            <strong>@item.Count</strong>
+                        </div>
+                        <div class="progress" style="height: 14px;">
+                            <div class="progress-bar bg-primary" role="progressbar"
+                                 style="width: @(Percent(item.Count, maxDepartment))%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

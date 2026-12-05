@@ -1,0 +1,58 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="hero mt-3">
+    <span class="hero-tag">Student Query Management System</span>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <h1 class="display-5">Welcome, @User.Identity.Name</h1>
+        <p class="lead">Everything you need is just one click away.</p>
+
+        @if (User.IsInRole("Student"))
+        {
+            <a class="btn btn-light btn-lg" asp-controller="Student" asp-action="Index">View My Queries</a>
+            <a class="btn btn-outline-light btn-lg" asp-controller="Student" asp-action="Create">Submit a New Query</a>
+        }
+        else if (User.IsInRole("Staff"))
+        {
+            <a class="btn btn-light btn-lg" asp-controller="Staff" asp-action="Index">Open Department Queries</a>
+        }
+        else if (User.IsInRole("Admin"))
+        {
+            <a class="btn btn-light btn-lg" asp-controller="Admin" asp-action="Index">Open Dashboard</a>
+        }
+    }
+    else
+    {
+        <h1 class="display-5">Ask. Track. Get answers.</h1>
+        <p class="lead">Submit your questions about admissions, fees, exams, results, hostels and timetables, and track their status.</p>
+        <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Login">Login</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">Register</a>
+    }
+</div>
+
+<div class="row g-4 mt-2 mb-4">
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon fi-indigo">1</div>
+            <h5>Submit</h5>
+            <p>Send your query to the right department in a minute.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon fi-cyan">2</div>
+            <h5>Track status</h5>
+            <p>See every update and reply as your query moves forward.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon fi-green">3</div>
+            <h5>Get resolved</h5>
+            <p>Staff answer your query, and you can reopen it if needed.</p>
+        </div>
+    </div>
+</div>

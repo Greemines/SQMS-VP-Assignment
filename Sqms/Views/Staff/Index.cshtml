@@ -1,0 +1,108 @@
+﻿@using Sqms.Models
+@model Sqms.ViewModels.StaffQueryListViewModel
+
+@{
+    ViewData["Title"] = "Department Queries";
+}
+
+@functions {
+    string StatusBadge(QueryStatus status) => status switch
+    {
+        QueryStatus.Submitted => "bg-secondary",
+        QueryStatus.Assigned => "bg-info text-dark",
+        QueryStatus.InProgress => "bg-warning text-dark",
+        QueryStatus.Resolved => "bg-success",
+        QueryStatus.Closed => "bg-dark",
+        _ => "bg-secondary"
+    };
+
+    string PriorityBadge(QueryPriority priority) => priority switch
+    {
+        QueryPriority.High => "bg-danger",
+        QueryPriority.Medium => "bg-primary",
+        _ => "bg-light text-dark border"
+    };
+}
+
+<h2 class="mb-3">Department Queries</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.HasDepartment)
+{
+    <div class="alert alert-warning">You are not assigned to any department yet. Please contact the administrator.</div>
+}
+else
+{
+    <div class="card text-bg-light mb-4" style="max-width: 22rem;">
+        <div class="card-body">
+            <h6 class="card-subtitle mb-1 text-muted">@Model.DepartmentName</h6>
+            <h1 class="card-title mb-0">@Model.OpenCount</h1>
+            <p class="card-text">open queries</p>
+        </div>
+    </div>
+
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <select asp-for="Status" asp-items="Html.GetEnumSelectList<QueryStatus>()" class="form-select">
+                <option value="">All statuses</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select asp-for="Priority" asp-items="Html.GetEnumSelectList<QueryPriority>()" class="form-select">
+                <option value="">All priorities</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-action="Index" class="btn btn-link">Clear</a>
+        </div>
+    </form>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="alert alert-info">No queries found.</div>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Student</th>
+                    <th>Category</th>
+                    <th>Staff</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td>@item.StudentName</td>
+                        <td>@item.CategoryName</td>
+                        <td>@(item.AssignedStaffName ?? "-")</td>
+                        <td><span class="badge @StatusBadge(item.Status)">@item.Status</span></td>
+                        <td><span class="badge @PriorityBadge(item.Priority)">@item.Priority</span></td>
+                        <td>@item.CreatedOn.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Open</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}

@@ -1,0 +1,101 @@
+﻿@model Sqms.ViewModels.UserFormViewModel
+
+@{
+    ViewData["Title"] = Model.IsNew ? "Add User" : "Edit User";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-3">@ViewData["Title"]</h2>
+
+        <form asp-action="@(Model.IsNew ? "CreateUser" : "EditUser")" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                @if (Model.IsNew)
+                {
+                    <input asp-for="Email" class="form-control" />
+                }
+                else
+                {
+                    <input asp-for="Email" class="form-control" readonly />
+                }
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Role" class="form-label"></label>
+                @if (Model.IsNew)
+                {
+                    <select asp-for="Role" asp-items="Model.Roles" class="form-select"></select>
+                }
+                else
+                {
+                    <input type="text" class="form-control" value="@Model.Role" disabled />
+                    <input type="hidden" asp-for="Role" />
+                }
+                <span asp-validation-for="Role" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3" id="departmentGroup">
+                <label asp-for="DepartmentId" class="form-label"></label>
+                <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select">
+                    <option value="">-- Select department --</option>
+                </select>
+                <span asp-validation-for="DepartmentId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3" id="registrationGroup">
+                <label asp-for="RegistrationNo" class="form-label"></label>
+                <input asp-for="RegistrationNo" class="form-control" />
+                <span asp-validation-for="RegistrationNo" class="text-danger"></span>
+            </div>
+
+            @if (Model.IsNew)
+            {
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                    <div class="form-text">At least 6 characters with an uppercase letter, a lowercase letter and a digit.</div>
+                </div>
+            }
+
+            <div class="form-check mb-3">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Users" class="btn btn-link">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var roleField = document.querySelector('[name="Role"]');
+            var departmentGroup = document.getElementById('departmentGroup');
+            var registrationGroup = document.getElementById('registrationGroup');
+
+            function update() {
+                var role = roleField.value;
+                departmentGroup.style.display = role === 'Staff' ? '' : 'none';
+                registrationGroup.style.display = role === 'Student' ? '' : 'none';
+            }
+
+            roleField.addEventListener('change', update);
+            update();
+        })();
+    </script>
+}
